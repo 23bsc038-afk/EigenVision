@@ -1,0 +1,7 @@
+{
+  "name": "EigenVision",
+  "description": "Face Recognition Web App using Linear Algebra (PCA & Eigenfaces). Features real-time recognition, mathematical visualizations, and eigenface analysis.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
