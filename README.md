@@ -6,14 +6,20 @@ A sophisticated, full-stack face recognition application using Principal Compone
 
 1. **Push to GitHub**: Create a new repository and push your code.
 2. **Create Web Service on Render**:
+   - **Service Type**: Select **Web Service**.
    - **Build Command**: `npm install && npm run build`
    - **Start Command**: `npm start`
    - **Environment Variables**:
      - `NODE_ENV`: `production`
-     - `GEMINI_API_KEY`: (Optional) Your Google Gemini API Key if you add AI features.
+     - `GEMINI_API_KEY`: (Optional) Your Google Gemini API Key.
+   - **Instance Type**: The free tier works, but for better performance during training, a paid instance is recommended.
+
+> [!CAUTION]
+> **Image Upload Limits**: If you are unable to upload images, ensure they are not too large. The server is configured for a 50MB payload limit, but browser or network timeouts may occur on the free tier.
 
 > [!IMPORTANT]
-> **SQLite Persistence**: Render's free tier has an ephemeral file system. Your trained model data will be lost when the service restarts. For production, use Render's "Disks" feature or connect to a persistent database like PostgreSQL.
+> **SQLite Persistence**: Render's free tier has an ephemeral file system. Your trained model data will be lost when the service restarts. 
+> **To fix this**: Use Render's **"Disks"** feature to mount a persistent volume at the root directory where `eigenvision.db` is stored.
 
 ## 🔑 API Keys
 

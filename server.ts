@@ -48,27 +48,34 @@ async function startServer() {
 
   // Training Endpoint
   app.post("/api/train", async (req, res) => {
+    console.log("Received training request");
     try {
       const { images } = req.body; // Array of { name: string, data: base64 }
       if (!images || images.length < 2) {
+        console.log("Training failed: Not enough images");
         return res.status(400).json({ error: "At least 2 images required for PCA" });
       }
 
+      console.log(`Processing ${images.length} images...`);
       const processedImages: number[][] = [];
       const names: string[] = [];
 
       for (const img of images) {
-        const buffer = Buffer.from(img.data.split(",")[1], "base64");
-        const jimpImg = await Jimp.read(buffer);
-        jimpImg.resize({ w: 100, h: 100 }).greyscale();
-        
-        const pixels: number[] = [];
-        const data = jimpImg.bitmap.data;
-        for (let i = 0; i < data.length; i += 4) {
-          pixels.push(data[i]); // R channel (same as G, B in greyscale)
+        try {
+          const buffer = Buffer.from(img.data.split(",")[1], "base64");
+          const jimpImg = await Jimp.read(buffer);
+          jimpImg.resize({ w: 100, h: 100 }).greyscale();
+          
+          const pixels: number[] = [];
+          const data = jimpImg.bitmap.data;
+          for (let i = 0; i < data.length; i += 4) {
+            pixels.push(data[i]); // R channel (same as G, B in greyscale)
+          }
+          processedImages.push(pixels);
+          names.push(img.name);
+        } catch (imgErr) {
+          console.error(`Error processing image ${img.name}:`, imgErr);
         }
-        processedImages.push(pixels);
-        names.push(img.name);
       }
 
       // PCA Implementation
@@ -127,6 +134,7 @@ async function startServer() {
       }
 
       // 6. Project trained images onto eigenface space
+      console.log("Projecting images onto face space...");
       db.prepare("DELETE FROM people").run();
       for (let i = 0; i < N; i++) {
         const projection = eigenfaces.map(ef => {
@@ -140,10 +148,12 @@ async function startServer() {
       }
 
       // Save Model State
+      console.log("Saving model state...");
       db.prepare("DELETE FROM model_state").run();
       db.prepare("INSERT INTO model_state (id, mean_face, eigenfaces, is_trained) VALUES (1, ?, ?, 1)")
         .run(JSON.stringify(meanFace), JSON.stringify(eigenfaces));
 
+      console.log("Training complete!");
       res.json({ success: true, num_eigenfaces: K });
     } catch (error: any) {
       console.error(error);

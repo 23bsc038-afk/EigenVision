@@ -133,7 +133,7 @@ function TrainingView({ onTrained }: { onTrained: () => void }) {
                   : "border-white/5 hover:bg-white/[0.02] hover:border-white/10"
               }`}
             >
-              <input {...getRootProps().onKeyDown ? {} : getInputProps()} />
+              <input {...getInputProps()} />
               <div className="flex flex-col items-center gap-6">
                 <motion.div 
                   animate={isDragActive ? { scale: 1.1 } : {}}
